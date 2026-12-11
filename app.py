@@ -1,4 +1,24 @@
 import streamlit as st
+
+# 1. Browser Tab Icon (Favicon) aur Page Title
+st.set_page_config(
+    page_title="NexaShield | Zeniit",
+    page_icon="logo.png",  # Browser tab mein dikhega
+    layout="wide"
+)
+
+# 2. Top Header aur Sidebar Logo
+st.logo("logo.png", icon_image="logo.png")
+
+# 3. Main Page Ke Upar Bada Logo + Title (Center mein)
+col1, col2 = st.columns([1, 5])
+with col1:
+    st.image("logo.png", width=110)
+with col2:
+    st.title("NexaShield")
+    st.caption("Advanced Security & Threat Detection • Developed by Zeniit")
+
+import streamlit as st
 from PIL import Image, ImageChops, ImageEnhance
 import cv2, numpy as np, hashlib, base64, random, string, io, os
 
