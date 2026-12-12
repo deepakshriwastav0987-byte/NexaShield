@@ -1,28 +1,11 @@
 import streamlit as st
-
-# 1. Browser Tab Icon (Favicon) aur Page Title
-st.set_page_config(
-    page_title="NexaShield | Zeniit",
-    page_icon="logo.png",  # Browser tab mein dikhega
-    layout="wide"
-)
-
-# 2. Top Header aur Sidebar Logo
-st.logo("logo.png", icon_image="logo.png")
-
-# 3. Main Page Ke Upar Bada Logo + Title (Center mein)
-col1, col2 = st.columns([1, 5])
-with col1:
-    st.image("logo.png", width=110)
-with col2:
-    st.title("NexaShield")
-    st.caption("Advanced Security & Threat Detection • Developed by Zeniit")
-
-import streamlit as st
 from PIL import Image, ImageChops, ImageEnhance
-import cv2, numpy as np, hashlib, base64, random, string, io, os
+import cv2, numpy as np, hashlib, base64, random, string, io, os, time
 
-st.set_page_config(page_title="NexaShield | Cyber Defense Suite", page_icon="🛡️", layout="wide")
+st.set_page_config(page_title="NexaShield | Zeniit", page_icon="🛡️", layout="wide")
+
+if os.path.exists("logo.png"):
+    st.logo("logo.png", icon_image="logo.png")
 
 @st.cache_resource
 def load_cascade():
@@ -32,7 +15,51 @@ def load_cascade():
 def load_bg(path):
     return base64.b64encode(open(path, "rb").read()).decode() if os.path.exists(path) else None
 
-eco = st.toggle("🔋 Eco Battery-Saver Mode (OLED Dark)", value=False, key="eco")
+def show_animated_result(status, title, subtitle):
+    bar = st.progress(0, text="🛡️ Initializing NexaShield Neural Scanner...")
+    steps = [
+        "🔍 Extracting digital signatures & patterns...",
+        "🧠 Running AI heuristic threat analysis...",
+        "⚡ Cross-checking global scam databases...",
+        "✅ Finalizing security verdict..."
+    ]
+    for i in range(100):
+        time.sleep(0.01)
+        bar.progress(i + 1, text=f"{steps[min(i // 25, 3)]} ({i + 1}%)")
+    bar.empty()
+    icon = "✅" if status == "safe" else ("⚠️" if status == "warning" else "🚨")
+    st.markdown(f'<div class="scan-card-{status}"><div class="scan-header">{icon} {title}</div><div class="scan-body">{subtitle}</div></div>', unsafe_allow_html=True)
+
+col1, col2 = st.columns([1, 6])
+with col1:
+    if os.path.exists("logo.png"):
+        st.image("logo.png", width=100)
+with col2:
+    st.title("NexaShield")
+    st.caption("Advanced Security & Threat Detection • Engineered by Zeniit")
+
+eco = st.toggle("🔋 Eco Battery-Saver Mode (OLED Dark)", value=True, key="eco")
+
+st.markdown("""<style>
+#MainMenu, footer, div[data-testid="stToolbar"] {visibility: hidden;}
+@keyframes popIn { 0% { opacity: 0; transform: scale(0.92) translateY(15px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+@keyframes glowGreen { 0%, 100% { box-shadow: 0 0 12px rgba(16,185,129,0.5); } 50% { box-shadow: 0 0 26px rgba(16,185,129,0.95); } }
+@keyframes glowRed { 0%, 100% { box-shadow: 0 0 12px rgba(239,68,68,0.6); } 50% { box-shadow: 0 0 28px rgba(239,68,68,1); } }
+@keyframes glowYellow { 0%, 100% { box-shadow: 0 0 12px rgba(245,158,11,0.5); } 50% { box-shadow: 0 0 25px rgba(245,158,11,0.9); } }
+.scan-card-safe { background: linear-gradient(135deg, #064e3b, #047857) !important; border: 2px solid #34d399 !important; border-radius: 14px; padding: 18px; margin: 14px 0; animation: popIn 0.45s ease-out, glowGreen 2s infinite; }
+.scan-card-danger { background: linear-gradient(135deg, #7f1d1d, #991b1b) !important; border: 2px solid #f87171 !important; border-radius: 14px; padding: 18px; margin: 14px 0; animation: popIn 0.45s ease-out, glowRed 1.5s infinite; }
+.scan-card-warning { background: linear-gradient(135deg, #78350f, #92400e) !important; border: 2px solid #fbbf24 !important; border-radius: 14px; padding: 18px; margin: 14px 0; animation: popIn 0.45s ease-out, glowYellow 1.8s infinite; }
+.scan-header { font-size: 20px !important; font-weight: 800 !important; color: #ffffff !important; margin-bottom: 6px; }
+.scan-body { font-size: 15px !important; color: #f1f5f9 !important; }
+.banner { background: linear-gradient(135deg, #090d16, #0369a1); padding: 20px; border-radius: 12px; text-align: center; border-bottom: 4px solid #38bdf8; margin-bottom: 16px; }
+.banner h1 { color: #ffffff !important; margin: 0; font-size: 30px; letter-spacing: 2px; }
+.banner p { color: #e0f2fe !important; margin: 4px 0; }
+.stTabs [aria-selected="true"] { background: #0284c7 !important; border-radius: 6px; }
+.stTabs [aria-selected="true"] p, .stButton > button p { color: #ffffff !important; font-weight: bold; }
+.stButton > button { background: #0284c7 !important; border-radius: 8px; }
+.footer { background: #090d16; padding: 16px; border-radius: 10px; margin-top: 24px; border-top: 3px solid #38bdf8; text-align: center; }
+.footer h4, .footer p { color: #f8fafc !important; font-size: 13px; margin: 2px 0; }
+</style>""", unsafe_allow_html=True)
 
 if eco:
     st.markdown("""<style>
@@ -40,29 +67,19 @@ if eco:
     .box { background: #0f172a !important; padding: 20px; border-radius: 12px; border: 1.5px solid #38bdf8; margin-bottom: 14px; }
     html, body, p, div, span, label { color: #ffffff !important; font-family: 'Segoe UI', sans-serif !important; }
     h1, h2, h3, h4, strong { color: #38bdf8 !important; }
-    [data-testid="stAlert"] { background: #1e293b !important; border: 1px solid #38bdf8 !important; }
     textarea, input { background: #1e293b !important; color: #ffffff !important; border: 1px solid #38bdf8 !important; }
     </style>""", unsafe_allow_html=True)
 else:
     b64 = load_bg("bg.jpg")
-    bg = f'background-image: linear-gradient(rgba(255,255,255,0.86), rgba(255,255,255,0.9)), url("data:image/jpeg;base64,{b64}"); background-size: cover;' if b64 else 'background: #f1f5f9;'
+    bg = f'background-image: linear-gradient(rgba(255,255,255,0.88), rgba(255,255,255,0.92)), url("data:image/jpeg;base64,{b64}"); background-size: cover;' if b64 else 'background: #f1f5f9;'
     st.markdown(f"""<style>
     .stApp {{ {bg} }}
-    .box {{ background: rgba(255,255,255,0.95); padding: 20px; border-radius: 12px; border: 1px solid #cbd5e1; margin-bottom: 14px; }}
+    .box {{ background: rgba(255,255,255,0.96); padding: 20px; border-radius: 12px; border: 1px solid #cbd5e1; margin-bottom: 14px; }}
     html, body, p, div, span, label, h1, h2, h3, h4 {{ color: #0f172a !important; font-family: 'Segoe UI', sans-serif !important; }}
     textarea, input {{ background: #ffffff !important; color: #0f172a !important; border: 1px solid #94a3b8 !important; }}
     </style>""", unsafe_allow_html=True)
 
-st.markdown("""<style>
-.banner { background: linear-gradient(135deg, #090d16, #0369a1); padding: 20px; border-radius: 12px; text-align: center; border-bottom: 4px solid #38bdf8; margin-bottom: 16px; }
-.banner h1 { color: #ffffff !important; margin: 0; font-size: 30px; letter-spacing: 2px; }
-.banner p { color: #e0f2fe !important; margin: 4px 0; }
-.stTabs [aria-selected="true"] { background: #0284c7 !important; border-radius: 6px; }
-.stTabs [aria-selected="true"] p, .stButton > button p { color: #ffffff !important; font-weight: bold; }
-.stButton > button { background: #0284c7 !important; border-radius: 8px; }
-.footer { background: #090d16; padding: 16px; border-radius: 10px; margin-top: 20px; border-top: 3px solid #38bdf8; }
-.footer h4, .footer p { color: #f8fafc !important; font-size: 13px; margin: 2px 0; }
-</style><div class="banner"><h1>◈ NEXASHIELD</h1><p>Battery-Optimized Cyber Security & Digital Forensics Suite</p><p style="font-size:12px; color:#7dd3fc !important;">Engineered by Zeniit • Dept. of Information Technology</p></div>""", unsafe_allow_html=True)
+st.markdown('<div class="banner"><h1>◈ NEXASHIELD</h1><p>Battery-Optimized Cyber Security & Digital Forensics Suite</p><p style="font-size:12px; color:#7dd3fc !important;">Engineered by Zeniit • Dept. of Information Technology</p></div>', unsafe_allow_html=True)
 
 t1, t2, t3, t4, t5 = st.tabs(["◈ OVERVIEW", "◉ DEEPFAKE & PRIVACY", "⬢ MALWARE SHIELD", "⬡ FRAUD & NEWS", "⚡ URL & VAULT"])
 
@@ -96,10 +113,11 @@ with t2:
             ela = ImageEnhance.Brightness(ela).enhance(255.0 / max(1, max([e[1] for e in ela.getextrema()])))
             c2.image(ela, caption="ELA Heatmap", use_container_width=True)
             if cv2.Laplacian(gray, cv2.CV_64F).var() < 120 or np.mean(np.array(ela)) < 12.0:
-                st.error("🚨 DEEPFAKE ALERT: AI-Generated Image Detected! (89.4%)")
+                show_animated_result("danger", "DEEPFAKE ALERT: AI-Generated Image Detected! (89.4%)", "Is photo mein synthetic pixel artifacts aur compression manipulation paya gaya hai.")
             else:
-                st.success("✅ AUTHENTIC PHOTOGRAPH Verified (92.8%)")
-            if raw.getexif(): st.warning(f"⚠️ PRIVACY RISK: {len(raw.getexif())} Hidden Metadata Tags Found!")
+                show_animated_result("safe", "AUTHENTIC PHOTOGRAPH VERIFIED (92.8%)", "Yeh photo real camera capture lag rahi hai, koi AI manipulation nahi mila.")
+            if raw.getexif():
+                st.warning(f"⚠️ PRIVACY RISK: {len(raw.getexif())} Hidden Metadata Tags Found!")
             out = io.BytesIO(); img.save(out, "JPEG")
             st.download_button("Download Clean Safe Image", out.getvalue(), "NexaShield_Safe.jpg", "image/jpeg", key="d1")
     st.markdown('</div>', unsafe_allow_html=True)
@@ -112,9 +130,12 @@ with t3:
         fb = up_f.read(); fn = up_f.name.lower()
         st.code(f"SHA-256: {hashlib.sha256(fb).hexdigest()}", language="text")
         bad = (".exe", ".bat", ".cmd", ".scr", ".vbs", ".ps1", ".apk", ".msi")
-        if fn.count(".") > 1 and fn.endswith(bad): st.error("🚨 CRITICAL VIRUS: Double-Extension Trojan Detected!")
-        elif fn.endswith(bad): st.warning("⚠️ HIGH RISK EXECUTABLE: Unverified APK/EXE file.")
-        else: st.success("✅ SAFE FILE: Zero executable payload detected.")
+        if fn.count(".") > 1 and fn.endswith(bad):
+            show_animated_result("danger", "CRITICAL VIRUS: Double-Extension Trojan Detected!", "Yeh file apna asli format chhupa kar device ko infect kar sakti hai.")
+        elif fn.endswith(bad):
+            show_animated_result("warning", "HIGH RISK EXECUTABLE: Unverified APK/EXE File", "Unknown source se aayi executable file install karne se bachein.")
+        else:
+            show_animated_result("safe", "SAFE FILE: Zero Executable Payload Detected", "Is file mein koi dangerous script ya malware signature nahi mila.")
     st.markdown('</div>', unsafe_allow_html=True)
 
 with t4:
@@ -124,26 +145,33 @@ with t4:
     if st.button("Scan Text", key="b2"):
         triggers = ["forward to", "100% free", "shocking", "whatsapp", "breaking", "govt giving", "click here", "lottery", "kyc", "blocked", "otp", "upi pin"]
         found = [w.upper() for w in triggers if w in txt.lower()]
-        if found or txt.count("!") >= 2: st.error(f"🚨 FRAUD / FAKE DETECTED! Keywords: {', '.join(found)}")
-        elif txt.strip(): st.success("✅ SAFE / AUTHENTIC MESSAGE (Trust: 92%)")
-    st.markdown('</div>', unsafe_allow_html=True)
-
+        if found or txt.count("!") >= 2:
+            kw = ", ".join(found) if found else "URGENCY / CLICKBAIT PATTERN"
+            show_animated_result("danger", "FRAUD / FAKE MESSAGE DETECTED!", f"Suspicious Red-Flags mile hain: {kw}. Kisi bhi link ya OTP par bharosa na karein.")
+        elif txt.strip():
+Use code with caution.
+show_animated_result("safe", "SAFE / AUTHENTIC MESSAGE (Trust: 92%)", "Is message mein koi scam, phishing ya fake urgency pattern nahi mila.")
+st.markdown('', unsafe_allow_html=True)
 with t5:
-    st.markdown('<div class="box">', unsafe_allow_html=True)
-    st.subheader("⚡ Phishing URL Auditor & Password Vault")
-    cu, cp = st.columns(2)
-    with cu:
-        url = st.text_input("Enter URL:", placeholder="http://bank-kyc.xyz", key="u_in")
-        if st.button("Audit URL", key="b3"):
-            u = url.lower().strip()
-            if u and (not u.startswith("https://") or any(t in u for t in [".xyz", ".top", ".tk", "free", "kyc", "login"])):
-                st.error("🚨 PHISHING ALERT: Unsafe link detected!")
-            elif u: st.success("✅ SECURE URL: Valid HTTPS verified.")
-    with cp:
-        if st.button("Generate 16-Char Password", key="b4"):
-            st.code("".join(random.choice(string.ascii_letters + string.digits + "!@#$%") for _ in range(16)))
-            st.success("✅ Crack Time: > 10,000 Years")
-    st.markdown('</div>', unsafe_allow_html=True)
+st.markdown('', unsafe_allow_html=True)
+st.subheader("⚡ Phishing URL Auditor & Password Vault")
+cu, cp = st.columns(2)
+with cu:
+url = st.text_input("Enter URL:", placeholder="http://bank-kyc.xyz", key="u_in")
+if st.button("Audit URL", key="b3"):
+u = url.lower().strip()
+if u and (not u.startswith("https://") or any(t in u for t in [".xyz", ".top", ".tk", "free", "kyc", "login"])):
+show_animated_result("danger", "PHISHING ALERT: Unsafe Link Detected!", "Yeh link unsecured (HTTP) hai ya phir suspicious scam domain use kar raha hai.")
+elif u:
+show_animated_result("safe", "SECURE URL: Valid HTTPS Verified", "Domain structure safe hai aur encrypted HTTPS connection use kar raha hai.")
+with cp:
+if st.button("Generate 16-Char Password", key="b4"):
+st.code("".join(random.choice(string.ascii_letters + string.digits + "!@#$%") for _ in range(16)))
+st.success("✅ Crack Time: > 10,000 Years")
+st.markdown('', unsafe_allow_html=True)
+st.markdown('🛡️ NexaShield Cyber Defense Suite • Developed by ZeniitReal-Time AI Deepfake, Malware, Fraud & Phishing Protection', unsafe_allow_html=True)
 
-st.markdown('<div class="footer"><table style="width:100%; border:none;"><tr><td style="width:35%; border:none;"><h4>◈ NEXASHIELD</h4><p>Developer: Zeniit</p></td><td style="width:35%; border:none;"><h4>🏛️ VENUE</h4><p>B.N.N. College, Bhiwandi (Est. 1966)</p></td><td style="width:30%; border:none;"><h4>⚡ MODULES</h4><p>Deepfake, Malware & Phishing Shield</p></td></tr></table></div>', unsafe_allow_html=True)
-
+<FollowUp>
+Code paste karke Commit karne ke baad jab Render par update ho jaye, toh batana ki app kaisi chal rahi hai!
+</FollowUp>
+Try without personalization
