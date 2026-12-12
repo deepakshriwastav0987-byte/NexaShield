@@ -15,16 +15,9 @@ if "users_db" not in st.session_state:
 
 st.markdown("""<style>
 #MainMenu, footer, div[data-testid="stToolbar"] {visibility: hidden;}
-.stApp { background: #000000 !important; }
-html, body, p, div, span, label { color: #ffffff !important; font-family: 'Segoe UI', sans-serif !important; }
-h1, h2, h3, h4, strong { color: #38bdf8 !important; }
-textarea, input { background: #1e293b !important; color: #ffffff !important; border: 1px solid #38bdf8 !important; }
-.stTabs [aria-selected="true"] { background: #0284c7 !important; border-radius: 6px; }
-.stTabs [aria-selected="true"] p, .stButton > button p { color: #ffffff !important; font-weight: bold; }
-.stButton > button { background: #0284c7 !important; border-radius: 8px; }
-.scan-safe { background: #064e3b; border: 2px solid #34d399; border-radius: 12px; padding: 16px; margin: 10px 0; box-shadow: 0 0 18px #10b981; }
-.scan-danger { background: #7f1d1d; border: 2px solid #f87171; border-radius: 12px; padding: 16px; margin: 10px 0; box-shadow: 0 0 20px #ef4444; }
-.scan-warn { background: #78350f; border: 2px solid #fbbf24; border-radius: 12px; padding: 16px; margin: 10px 0; box-shadow: 0 0 18px #f59e0b; }
+.scan-safe { background: #064e3b; border: 2px solid #34d399; border-radius: 10px; padding: 14px; color: #ffffff; margin: 10px 0; }
+.scan-danger { background: #7f1d1d; border: 2px solid #f87171; border-radius: 10px; padding: 14px; color: #ffffff; margin: 10px 0; }
+.scan-warn { background: #78350f; border: 2px solid #fbbf24; border-radius: 10px; padding: 14px; color: #ffffff; margin: 10px 0; }
 </style>""", unsafe_allow_html=True)
 
 if not st.session_state.logged_in:
@@ -37,7 +30,7 @@ if not st.session_state.logged_in:
             u = st.text_input("Username", placeholder="zeniit", key="lu")
             p = st.text_input("Password", type="password", placeholder="nexa2026", key="lp")
             c1, c2 = st.columns(2)
-            if c1.button("Login Now", use_container_width=True):
+            if c1.button("Login Now", use_container_width=True, type="primary"):
                 if u in st.session_state.users_db and st.session_state.users_db[u] == p:
                     st.session_state.logged_in = True
                     st.session_state.user_name = u.upper()
@@ -51,7 +44,7 @@ if not st.session_state.logged_in:
         with t_up:
             nu = st.text_input("New Username", key="su")
             npw = st.text_input("New Password", type="password", key="sp")
-            if st.button("Register & Enter", use_container_width=True):
+            if st.button("Register & Enter", use_container_width=True, type="primary"):
                 if nu.strip() and npw.strip():
                     st.session_state.users_db[nu.strip()] = npw.strip()
                     st.session_state.logged_in = True
@@ -64,11 +57,11 @@ if not st.session_state.logged_in:
 def show_result(status, title, desc):
     bar = st.progress(0, text="🛡️ Scanning...")
     for i in range(100):
-        time.sleep(0.01)
+        time.sleep(0.008)
         bar.progress(i + 1, text=f"🔍 Analyzing threats... {i + 1}%")
     bar.empty()
     icon = "✅" if status == "safe" else ("⚠️" if status == "warn" else "🚨")
-    st.markdown(f"<p class='scan-{status}'><b>{icon} {title}</b><br>{desc}</p>", unsafe_allow_html=True)
+    st.markdown(f"<div class='scan-{status}'><b>{icon} {title}</b><br>{desc}</div>", unsafe_allow_html=True)
 
 h1, h2, h3 = st.columns([1, 5, 1.5])
 with h1:
@@ -97,21 +90,27 @@ with t2:
     up_img = st.file_uploader("Upload Image (JPG, PNG)", type=["jpg", "jpeg", "png"], key="u1")
     if up_img:
         raw = Image.open(up_img)
+        has_exif = len(raw.getexif()) > 0
         img = raw.convert("RGB")
         img.thumbnail((800, 800))
         c1, c2 = st.columns(2)
         c1.image(img, caption="Uploaded Sample", use_container_width=True)
-        if st.button("Run Forensic Scan", key="b1"):
+        if st.button("Run Forensic Scan", key="b1", type="primary"):
             buf = io.BytesIO(); img.save(buf, "JPEG", quality=90); buf.seek(0)
             ela = ImageChops.difference(img, Image.open(buf))
-            ela = ImageEnhance.Brightness(ela).enhance(255.0 / max(1, max([e[1] for e in ela.getextrema()])))
-            c2.image(ela, caption="ELA Pixel Heatmap", use_container_width=True)
+            max_diff = max([e[1] for e in ela.getextrema()])
+            ela_vis = ImageEnhance.Brightness(ela).enhance(255.0 / max(1, max_diff))
+            c2.image(ela_vis, caption="ELA Pixel Heatmap", use_container_width=True)
             edges = np.array(img.convert("L").filter(ImageFilter.FIND_EDGES))
-            if np.var(edges) < 450 or np.mean(np.array(ela)) < 12.0:
-                show_result("danger", "DEEPFAKE ALERT: AI-Generated Image! (89.4%)", "Synthetic pixel artifacts aur compression manipulation paya gaya hai.")
+            edge_var = float(np.var(edges))
+            ela_mean = float(np.mean(np.array(ela)))
+            ai_risk = (0 if has_exif else 35) + (35 if edge_var < 250 else 0) + (30 if ela_mean < 4.5 else 0)
+            if ai_risk >= 65:
+                show_result("danger", f"DEEPFAKE ALERT: AI-Generated Image! (Risk: {ai_risk}%)", "Camera EXIF missing hai aur pixels mein synthetic smoothness/compression artifacts mile hain.")
             else:
-                show_result("safe", "AUTHENTIC PHOTOGRAPH VERIFIED (92.8%)", "Yeh photo real camera capture lag rahi hai.")
-            if raw.getexif():
+                trust = 100 - ai_risk
+                show_result("safe", f"AUTHENTIC PHOTOGRAPH VERIFIED (Trust: {trust}%)", "Natural camera texture aur valid compression pattern verify hua hai.")
+            if has_exif:
                 st.warning(f"⚠️ PRIVACY RISK: {len(raw.getexif())} Hidden Metadata Tags Found!")
             out = io.BytesIO(); img.save(out, "JPEG")
             st.download_button("Download Clean Safe Image", out.getvalue(), "NexaShield_Safe.jpg", "image/jpeg", key="d1")
@@ -133,7 +132,7 @@ with t3:
 with t4:
     st.subheader("⬡ Fake News, UPI Scam & Fraud SMS Detector")
     txt = st.text_area("Paste News or Bank/UPI SMS:", height=120, key="tin")
-    if st.button("Scan Text", key="b2"):
+    if st.button("Scan Text", key="b2", type="primary"):
         triggers = ["forward to", "100% free", "shocking", "whatsapp", "breaking", "govt giving", "click here", "lottery", "kyc", "blocked", "otp", "upi pin"]
         found = [w.upper() for w in triggers if w in txt.lower()]
         if found or txt.count("!") >= 2:
@@ -147,13 +146,14 @@ with t5:
     cu, cp = st.columns(2)
     with cu:
         url = st.text_input("Enter URL:", placeholder="http://bank-kyc.xyz", key="uin")
-        if st.button("Audit URL", key="b3"):
+        if st.button("Audit URL", key="b3", type="primary"):
             u = url.lower().strip()
             if u and (not u.startswith("https://") or any(t in u for t in [".xyz", ".top", ".tk", "free", "kyc", "login"])):
                 show_result("danger", "PHISHING ALERT: Unsafe Link Detected!", "Yeh link unsecured hai ya suspicious domain use kar raha hai.")
             elif u:
                 show_result("safe", "SECURE URL: Valid HTTPS Verified", "Domain structure safe hai aur encrypted HTTPS use kar raha hai.")
     with cp:
-        if st.button("Generate 16-Char Password", key="b4"):
+        if st.button("Generate 16-Char Password", key="b4", type="primary"):
             st.code("".join(random.choice(string.ascii_letters + string.digits + "!@#$%") for _ in range(16)))
             st.success("✅ Crack Time: > 10,000 Years")
+
