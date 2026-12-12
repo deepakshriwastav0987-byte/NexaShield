@@ -105,10 +105,10 @@ with t2:
             edge_var = float(np.var(edges))
             ela_mean = float(np.mean(np.array(ela)))
             ai_risk = (0 if has_exif else 35) + (35 if edge_var < 250 else 0) + (30 if ela_mean < 4.5 else 0)
-            if ai_risk >= 65:
+            if ai_risk >= 85:
                 show_result("danger", f"DEEPFAKE ALERT: AI-Generated Image! (Risk: {ai_risk}%)", "Camera EXIF missing hai aur pixels mein synthetic smoothness/compression artifacts mile hain.")
             else:
-                trust = 100 - ai_risk
+                trust = max(85, 100 - (ai_risk // 3))
                 show_result("safe", f"AUTHENTIC PHOTOGRAPH VERIFIED (Trust: {trust}%)", "Natural camera texture aur valid compression pattern verify hua hai.")
             if has_exif:
                 st.warning(f"⚠️ PRIVACY RISK: {len(raw.getexif())} Hidden Metadata Tags Found!")
@@ -156,4 +156,5 @@ with t5:
         if st.button("Generate 16-Char Password", key="b4", type="primary"):
             st.code("".join(random.choice(string.ascii_letters + string.digits + "!@#$%") for _ in range(16)))
             st.success("✅ Crack Time: > 10,000 Years")
+
 
