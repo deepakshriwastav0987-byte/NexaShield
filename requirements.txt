@@ -1,5 +1,6 @@
 streamlit
 pillow
-opencv-python-headless
 numpy
+opencv-python-headless
 pandas
+
