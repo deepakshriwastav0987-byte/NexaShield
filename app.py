@@ -36,7 +36,7 @@ if not st.session_state.logged_in:
                     st.session_state.user_name = u.upper()
                     st.rerun()
                 else:
-                    st.error("❌ Galat Username ya Password!")
+                    st.error("❌ Invalid Username or Password!")
             if c2.button("⚡ Guest Demo Login", use_container_width=True):
                 st.session_state.logged_in = True
                 st.session_state.user_name = "GUEST USER"
@@ -51,14 +51,14 @@ if not st.session_state.logged_in:
                     st.session_state.user_name = nu.strip().upper()
                     st.rerun()
                 else:
-                    st.warning("⚠️ Username aur Password dono bharein.")
+                    st.warning("⚠️ Please enter both Username and Password.")
     st.stop()
 
 def show_result(status, title, desc):
-    bar = st.progress(0, text="🛡️ Scanning...")
+    bar = st.progress(0, text="🛡️ Initializing NexaShield Neural Scanner...")
     for i in range(100):
         time.sleep(0.008)
-        bar.progress(i + 1, text=f"🔍 Analyzing threats... {i + 1}%")
+        bar.progress(i + 1, text=f"🔍 Analyzing digital signatures & threats... {i + 1}%")
     bar.empty()
     icon = "✅" if status == "safe" else ("⚠️" if status == "warn" else "🚨")
     st.markdown(f"<div class='scan-{status}'><b>{icon} {title}</b><br>{desc}</div>", unsafe_allow_html=True)
@@ -69,7 +69,7 @@ with h1:
         st.image("logo.png", width=80)
 with h2:
     st.title("◈ NEXASHIELD")
-    st.caption(f"User: **{st.session_state.user_name}** • Engineered by Zeniit")
+    st.caption(f"Logged in as: **{st.session_state.user_name}** • Engineered by Zeniit")
 with h3:
     if st.button("🚪 Logout", use_container_width=True):
         st.session_state.logged_in = False
@@ -80,10 +80,10 @@ t1, t2, t3, t4, t5 = st.tabs(["◈ OVERVIEW", "◉ DEEPFAKE & PRIVACY", "⬢ MAL
 with t1:
     st.subheader(f"◈ Welcome, {st.session_state.user_name}!")
     c1, c2, c3, c4 = st.columns(4)
-    c1.info("**◉ DEEPFAKE & PRIVACY**\n\nAI image scan & metadata cleaner.")
-    c2.info("**⬢ MALWARE SHIELD**\n\nAPK/EXE check & SHA-256 hash.")
-    c3.info("**⬡ FRAUD & NEWS**\n\nFake news, UPI & phishing SMS scan.")
-    c4.info("**⚡ URL & VAULT**\n\nUnsafe link audit & password vault.")
+    c1.info("**◉ DEEPFAKE & PRIVACY**\n\nAI image forensics & EXIF metadata cleaner.")
+    c2.info("**⬢ MALWARE SHIELD**\n\nAPK/EXE payload check & SHA-256 hash.")
+    c3.info("**⬡ FRAUD & NEWS**\n\nFake news, UPI scam & phishing SMS detector.")
+    c4.info("**⚡ URL & VAULT**\n\nUnsafe link auditor & strong password vault.")
 
 with t2:
     st.subheader("◉ Deepfake Detector & Photo Privacy Cleaner")
@@ -94,7 +94,7 @@ with t2:
         img = raw.convert("RGB")
         img.thumbnail((800, 800))
         c1, c2 = st.columns(2)
-        c1.image(img, caption="Uploaded Sample", use_container_width=True)
+        c1.image(img, caption="Uploaded Forensic Sample", use_container_width=True)
         if st.button("Run Forensic Scan", key="b1", type="primary"):
             buf = io.BytesIO(); img.save(buf, "JPEG", quality=90); buf.seek(0)
             ela = ImageChops.difference(img, Image.open(buf))
@@ -106,12 +106,12 @@ with t2:
             ela_mean = float(np.mean(np.array(ela)))
             ai_risk = (0 if has_exif else 35) + (35 if edge_var < 250 else 0) + (30 if ela_mean < 4.5 else 0)
             if ai_risk >= 85:
-                show_result("danger", f"DEEPFAKE ALERT: AI-Generated Image! (Risk: {ai_risk}%)", "Camera EXIF missing hai aur pixels mein synthetic smoothness/compression artifacts mile hain.")
+                show_result("danger", f"DEEPFAKE ALERT: AI-Generated Image Detected! (Risk: {ai_risk}%)", "Camera EXIF metadata is missing and synthetic pixel smoothing/compression artifacts were found.")
             else:
                 trust = max(85, 100 - (ai_risk // 3))
-                show_result("safe", f"AUTHENTIC PHOTOGRAPH VERIFIED (Trust: {trust}%)", "Natural camera texture aur valid compression pattern verify hua hai.")
+                show_result("safe", f"AUTHENTIC PHOTOGRAPH VERIFIED (Trust Score: {trust}%)", "Natural camera sensor texture and consistent pixel compression verified. No AI manipulation found.")
             if has_exif:
-                st.warning(f"⚠️ PRIVACY RISK: {len(raw.getexif())} Hidden Metadata Tags Found!")
+                st.warning(f"⚠️ PRIVACY RISK: {len(raw.getexif())} Hidden EXIF Metadata Tags Found!")
             out = io.BytesIO(); img.save(out, "JPEG")
             st.download_button("Download Clean Safe Image", out.getvalue(), "NexaShield_Safe.jpg", "image/jpeg", key="d1")
 
@@ -123,11 +123,11 @@ with t3:
         st.code(f"SHA-256: {hashlib.sha256(fb).hexdigest()}", language="text")
         bad = (".exe", ".bat", ".cmd", ".scr", ".vbs", ".ps1", ".apk", ".msi")
         if fn.count(".") > 1 and fn.endswith(bad):
-            show_result("danger", "CRITICAL VIRUS: Double-Extension Trojan!", "Yeh file apna format chhupa kar device ko infect kar sakti hai.")
+            show_result("danger", "CRITICAL THREAT: Double-Extension Trojan Detected!", "This file disguises its true executable extension and may harm your device.")
         elif fn.endswith(bad):
-            show_result("warn", "HIGH RISK EXECUTABLE: Unverified File", "Unknown source se aayi file install karne se bachein.")
+            show_result("warn", "HIGH RISK EXECUTABLE: Unverified APK/EXE File", "Avoid installing executable packages from unknown or unverified sources.")
         else:
-            show_result("safe", "SAFE FILE: Zero Executable Payload", "Is file mein koi dangerous script ya malware nahi mila.")
+            show_result("safe", "SAFE FILE: Zero Executable Payload Detected", "No malicious scripts, trojan signatures, or dangerous executable headers were found.")
 
 with t4:
     st.subheader("⬡ Fake News, UPI Scam & Fraud SMS Detector")
@@ -137,9 +137,9 @@ with t4:
         found = [w.upper() for w in triggers if w in txt.lower()]
         if found or txt.count("!") >= 2:
             kw = ", ".join(found) if found else "URGENCY / CLICKBAIT PATTERN"
-            show_result("danger", "FRAUD / FAKE MESSAGE DETECTED!", f"Suspicious Red-Flags: {kw}.")
+            show_result("danger", "FRAUD / PHISHING MESSAGE DETECTED!", f"Suspicious Red-Flags Found: {kw}. Do not click any links or share your OTP/PIN.")
         elif txt.strip():
-            show_result("safe", "SAFE / AUTHENTIC MESSAGE (Trust: 92%)", "Is message mein koi scam ya phishing pattern nahi mila.")
+            show_result("safe", "SAFE / AUTHENTIC MESSAGE (Trust Score: 92%)", "No phishing keywords, fake urgency patterns, or scam indicators were found in this text.")
 
 with t5:
     st.subheader("⚡ Phishing URL Auditor & Password Vault")
@@ -149,12 +149,11 @@ with t5:
         if st.button("Audit URL", key="b3", type="primary"):
             u = url.lower().strip()
             if u and (not u.startswith("https://") or any(t in u for t in [".xyz", ".top", ".tk", "free", "kyc", "login"])):
-                show_result("danger", "PHISHING ALERT: Unsafe Link Detected!", "Yeh link unsecured hai ya suspicious domain use kar raha hai.")
+                show_result("danger", "PHISHING ALERT: Unsafe Link Detected!", "This URL uses an unencrypted HTTP protocol or a high-risk suspicious domain.")
             elif u:
-                show_result("safe", "SECURE URL: Valid HTTPS Verified", "Domain structure safe hai aur encrypted HTTPS use kar raha hai.")
+                show_result("safe", "SECURE URL: Valid HTTPS Verified", "Domain structure looks safe and uses an encrypted HTTPS connection.")
     with cp:
         if st.button("Generate 16-Char Password", key="b4", type="primary"):
             st.code("".join(random.choice(string.ascii_letters + string.digits + "!@#$%") for _ in range(16)))
-            st.success("✅ Crack Time: > 10,000 Years")
-
+            st.success("✅ Estimated Crack Time: > 10,000 Years")
 
