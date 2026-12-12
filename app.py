@@ -28,7 +28,7 @@ def show_animated_result(status, title, subtitle):
         bar.progress(i + 1, text=f"{steps[min(i // 25, 3)]} ({i + 1}%)")
     bar.empty()
     icon = "✅" if status == "safe" else ("⚠️" if status == "warning" else "🚨")
-    st.markdown(f'<div class="scan-card-{status}"><div class="scan-header">{icon} {title}</div><div class="scan-body">{subtitle}</div></div>', unsafe_allow_html=True)
+    st.markdown(f"<div class='scan-card-{status}'><div class='scan-header'>{icon} {title}</div><div class='scan-body'>{subtitle}</div></div>", unsafe_allow_html=True)
 
 col1, col2 = st.columns([1, 6])
 with col1:
@@ -79,22 +79,22 @@ else:
     textarea, input {{ background: #ffffff !important; color: #0f172a !important; border: 1px solid #94a3b8 !important; }}
     </style>""", unsafe_allow_html=True)
 
-st.markdown('<div class="banner"><h1>◈ NEXASHIELD</h1><p>Battery-Optimized Cyber Security & Digital Forensics Suite</p><p style="font-size:12px; color:#7dd3fc !important;">Engineered by Zeniit • Dept. of Information Technology</p></div>', unsafe_allow_html=True)
+st.markdown("<div class='banner'><h1>◈ NEXASHIELD</h1><p>Battery-Optimized Cyber Security & Digital Forensics Suite</p><p style='font-size:12px; color:#7dd3fc !important;'>Engineered by Zeniit • Dept. of Information Technology</p></div>", unsafe_allow_html=True)
 
 t1, t2, t3, t4, t5 = st.tabs(["◈ OVERVIEW", "◉ DEEPFAKE & PRIVACY", "⬢ MALWARE SHIELD", "⬡ FRAUD & NEWS", "⚡ URL & VAULT"])
 
 with t1:
-    st.markdown('<div class="box">', unsafe_allow_html=True)
+    st.markdown("<div class='box'>", unsafe_allow_html=True)
     st.subheader("◈ Welcome to NexaShield Cyber Defense Portal")
     c1, c2, c3, c4 = st.columns(4)
     c1.info("**◉ DEEPFAKE & PRIVACY**\n\nAI image scan & GPS metadata cleaner.")
     c2.info("**⬢ MALWARE SHIELD**\n\nAPK/EXE check & SHA-256 hash.")
     c3.info("**⬡ FRAUD & NEWS**\n\nFake news, UPI & phishing SMS scan.")
     c4.info("**⚡ URL & VAULT**\n\nUnsafe link audit & password generator.")
-    st.markdown('</div>', unsafe_allow_html=True)
+    st.markdown("</div>", unsafe_allow_html=True)
 
 with t2:
-    st.markdown('<div class="box">', unsafe_allow_html=True)
+    st.markdown("<div class='box'>", unsafe_allow_html=True)
     st.subheader("◉ Deepfake Detector & Photo Privacy Cleaner")
     up_img = st.file_uploader("Upload Image (JPG, PNG)", type=["jpg", "jpeg", "png"], key="u1")
     if up_img:
@@ -120,10 +120,10 @@ with t2:
                 st.warning(f"⚠️ PRIVACY RISK: {len(raw.getexif())} Hidden Metadata Tags Found!")
             out = io.BytesIO(); img.save(out, "JPEG")
             st.download_button("Download Clean Safe Image", out.getvalue(), "NexaShield_Safe.jpg", "image/jpeg", key="d1")
-    st.markdown('</div>', unsafe_allow_html=True)
+    st.markdown("</div>", unsafe_allow_html=True)
 
 with t3:
-    st.markdown('<div class="box">', unsafe_allow_html=True)
+    st.markdown("<div class='box'>", unsafe_allow_html=True)
     st.subheader("⬢ Malware & Suspicious File Scanner")
     up_f = st.file_uploader("Upload Any File (APK, EXE, ZIP, PDF)", key="u2")
     if up_f:
@@ -136,10 +136,10 @@ with t3:
             show_animated_result("warning", "HIGH RISK EXECUTABLE: Unverified APK/EXE File", "Unknown source se aayi executable file install karne se bachein.")
         else:
             show_animated_result("safe", "SAFE FILE: Zero Executable Payload Detected", "Is file mein koi dangerous script ya malware signature nahi mila.")
-    st.markdown('</div>', unsafe_allow_html=True)
+    st.markdown("</div>", unsafe_allow_html=True)
 
 with t4:
-    st.markdown('<div class="box">', unsafe_allow_html=True)
+    st.markdown("<div class='box'>", unsafe_allow_html=True)
     st.subheader("⬡ Fake News, UPI Scam & Fraud SMS Detector")
     txt = st.text_area("Paste News or Bank/UPI SMS:", height=120, key="t_in")
     if st.button("Scan Text", key="b2"):
@@ -149,29 +149,4 @@ with t4:
             kw = ", ".join(found) if found else "URGENCY / CLICKBAIT PATTERN"
             show_animated_result("danger", "FRAUD / FAKE MESSAGE DETECTED!", f"Suspicious Red-Flags mile hain: {kw}. Kisi bhi link ya OTP par bharosa na karein.")
         elif txt.strip():
-Use code with caution.
-show_animated_result("safe", "SAFE / AUTHENTIC MESSAGE (Trust: 92%)", "Is message mein koi scam, phishing ya fake urgency pattern nahi mila.")
-st.markdown('', unsafe_allow_html=True)
-with t5:
-st.markdown('', unsafe_allow_html=True)
-st.subheader("⚡ Phishing URL Auditor & Password Vault")
-cu, cp = st.columns(2)
-with cu:
-url = st.text_input("Enter URL:", placeholder="http://bank-kyc.xyz", key="u_in")
-if st.button("Audit URL", key="b3"):
-u = url.lower().strip()
-if u and (not u.startswith("https://") or any(t in u for t in [".xyz", ".top", ".tk", "free", "kyc", "login"])):
-show_animated_result("danger", "PHISHING ALERT: Unsafe Link Detected!", "Yeh link unsecured (HTTP) hai ya phir suspicious scam domain use kar raha hai.")
-elif u:
-show_animated_result("safe", "SECURE URL: Valid HTTPS Verified", "Domain structure safe hai aur encrypted HTTPS connection use kar raha hai.")
-with cp:
-if st.button("Generate 16-Char Password", key="b4"):
-st.code("".join(random.choice(string.ascii_letters + string.digits + "!@#$%") for _ in range(16)))
-st.success("✅ Crack Time: > 10,000 Years")
-st.markdown('', unsafe_allow_html=True)
-st.markdown('🛡️ NexaShield Cyber Defense Suite • Developed by ZeniitReal-Time AI Deepfake, Malware, Fraud & Phishing Protection', unsafe_allow_html=True)
 
-<FollowUp>
-Code paste karke Commit karne ke baad jab Render par update ho jaye, toh batana ki app kaisi chal rahi hai!
-</FollowUp>
-Try without personalization
