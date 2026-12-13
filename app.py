@@ -155,20 +155,20 @@ with t5:
             st.code("".join(random.choice(string.ascii_letters + string.digits + "!@#$%") for _ in range(16)))
             st.success("✅ Estimated Crack Time: > 10,000 Years")
 
+def get_bot_reply(q):
+    if any(w in q for w in ["upi", "bank", "fraud", "scam", "money"]):
+        return "🚨 **UPI/Bank Safety:** Never enter your UPI PIN to receive money. Call India's Cyber Crime Helpline **1930** or visit cybercrime.gov.in immediately."
+    if any(w in q for w in ["deepfake", "photo", "image", "ai"]):
+        return "◉ **Deepfake Tip:** Check unnatural skin smoothness and missing camera EXIF metadata using our **Deepfake & Privacy** tab."
+    if any(w in q for w in ["link", "url", "phishing", "http"]):
+        return "⚡ **Link Safety:** Always check for **HTTPS** and avoid `.xyz`, `.tk`, or `.top` domains. Verify links in the **URL & Vault** tab."
+    if any(w in q for w in ["password", "hack", "otp", "account"]):
+        return "🔐 **Account Security:** Use a 16-character password, enable **2-Factor Authentication (2FA)**, and never share OTPs."
+    return "🛡️ **NexaBot Advice:** Always verify unknown SMS, files, and links in **NexaShield** before clicking. Dial **1930** for cyber emergencies."
+
 with t6:
     st.subheader("🤖 NexaBot — 24/7 Cyber Security AI Assistant")
     if "chat_msgs" not in st.session_state:
-        st.session_state.chat_msgs = [{"role": "assistant", "content": "Hello! I am **NexaBot**. Ask me about UPI scams, deepfakes, phishing links, passwords, or Cyber Helpline 1930!"}]
-    for m in st.session_state.chat_msgs:
-        with st.chat_message(m["role"]):
-            st.markdown(m["content"])
-    q_in = st.text_input("Type your cyber security question here:", placeholder="e.g. How to report a UPI scam?", key="bot_q")
-    if st.button("Ask NexaBot", type="primary", key="bot_btn") and q_in.strip():
-        st.session_state.chat_msgs.append({"role": "user", "content": q_in})
-        q = q_in.lower()
-        if any(w in q for w in ["upi", "bank", "fraud", "scam", "money"]):
-            ans = "🚨 **UPI/Bank Safety:** Never enter your UPI PIN to receive money. Call India's Cyber Crime Helpline **1930** or visit **cybercrime.gov.in** immediately."
-        elif any(w in q for w in ["deepfake", "photo", "image", "ai"]):
 
 
 
