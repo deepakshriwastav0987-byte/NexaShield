@@ -75,7 +75,7 @@ with h3:
         st.session_state.logged_in = False
         st.rerun()
 
-t1, t2, t3, t4, t5 = st.tabs(["◈ OVERVIEW", "◉ DEEPFAKE & PRIVACY", "⬢ MALWARE SHIELD", "⬡ FRAUD & NEWS", "⚡ URL & VAULT"])
+t1, t2, t3, t4, t5, t6 = st.tabs(["◈ OVERVIEW", "◉ DEEPFAKE & PRIVACY", "⬢ MALWARE SHIELD", "⬡ FRAUD & NEWS", "⚡ URL & VAULT", "🤖 NEXABOT AI"])
 
 with t1:
     st.subheader(f"◈ Welcome, {st.session_state.user_name}!")
@@ -83,7 +83,7 @@ with t1:
     c1.info("**◉ DEEPFAKE & PRIVACY**\n\nAI image forensics & EXIF metadata cleaner.")
     c2.info("**⬢ MALWARE SHIELD**\n\nAPK/EXE payload check & SHA-256 hash.")
     c3.info("**⬡ FRAUD & NEWS**\n\nFake news, UPI scam & phishing SMS detector.")
-    c4.info("**⚡ URL & VAULT**\n\nUnsafe link auditor & strong password vault.")
+    c4.info("**🤖 NEXABOT AI**\n\n24/7 Cyber security assistant & 1930 guide.")
 
 with t2:
     st.subheader("◉ Deepfake Detector & Photo Privacy Cleaner")
@@ -102,14 +102,12 @@ with t2:
             ela_vis = ImageEnhance.Brightness(ela).enhance(255.0 / max(1, max_diff))
             c2.image(ela_vis, caption="ELA Pixel Heatmap", use_container_width=True)
             edges = np.array(img.convert("L").filter(ImageFilter.FIND_EDGES))
-            edge_var = float(np.var(edges))
-            ela_mean = float(np.mean(np.array(ela)))
-            ai_risk = (0 if has_exif else 35) + (35 if edge_var < 250 else 0) + (30 if ela_mean < 4.5 else 0)
+            ai_risk = (0 if has_exif else 35) + (35 if float(np.var(edges)) < 250 else 0) + (30 if float(np.mean(np.array(ela))) < 4.5 else 0)
             if ai_risk >= 85:
-                show_result("danger", f"DEEPFAKE ALERT: AI-Generated Image Detected! (Risk: {ai_risk}%)", "Camera EXIF metadata is missing and synthetic pixel smoothing/compression artifacts were found.")
+                show_result("danger", f"DEEPFAKE ALERT: AI-Generated Image Detected! (Risk: {ai_risk}%)", "Camera EXIF metadata is missing and synthetic pixel artifacts were found.")
             else:
                 trust = max(85, 100 - (ai_risk // 3))
-                show_result("safe", f"AUTHENTIC PHOTOGRAPH VERIFIED (Trust Score: {trust}%)", "Natural camera sensor texture and consistent pixel compression verified. No AI manipulation found.")
+                show_result("safe", f"AUTHENTIC PHOTOGRAPH VERIFIED (Trust Score: {trust}%)", "Natural camera sensor texture and consistent pixel compression verified.")
             if has_exif:
                 st.warning(f"⚠️ PRIVACY RISK: {len(raw.getexif())} Hidden EXIF Metadata Tags Found!")
             out = io.BytesIO(); img.save(out, "JPEG")
@@ -123,11 +121,11 @@ with t3:
         st.code(f"SHA-256: {hashlib.sha256(fb).hexdigest()}", language="text")
         bad = (".exe", ".bat", ".cmd", ".scr", ".vbs", ".ps1", ".apk", ".msi")
         if fn.count(".") > 1 and fn.endswith(bad):
-            show_result("danger", "CRITICAL THREAT: Double-Extension Trojan Detected!", "This file disguises its true executable extension and may harm your device.")
+            show_result("danger", "CRITICAL THREAT: Double-Extension Trojan Detected!", "This file disguises its true executable extension.")
         elif fn.endswith(bad):
-            show_result("warn", "HIGH RISK EXECUTABLE: Unverified APK/EXE File", "Avoid installing executable packages from unknown or unverified sources.")
+            show_result("warn", "HIGH RISK EXECUTABLE: Unverified APK/EXE File", "Avoid installing executable packages from unknown sources.")
         else:
-            show_result("safe", "SAFE FILE: Zero Executable Payload Detected", "No malicious scripts, trojan signatures, or dangerous executable headers were found.")
+            show_result("safe", "SAFE FILE: Zero Executable Payload Detected", "No malicious scripts or dangerous executable headers were found.")
 
 with t4:
     st.subheader("⬡ Fake News, UPI Scam & Fraud SMS Detector")
@@ -137,9 +135,9 @@ with t4:
         found = [w.upper() for w in triggers if w in txt.lower()]
         if found or txt.count("!") >= 2:
             kw = ", ".join(found) if found else "URGENCY / CLICKBAIT PATTERN"
-            show_result("danger", "FRAUD / PHISHING MESSAGE DETECTED!", f"Suspicious Red-Flags Found: {kw}. Do not click any links or share your OTP/PIN.")
+            show_result("danger", "FRAUD / PHISHING MESSAGE DETECTED!", f"Suspicious Red-Flags: {kw}. Do not click links or share OTP/PIN.")
         elif txt.strip():
-            show_result("safe", "SAFE / AUTHENTIC MESSAGE (Trust Score: 92%)", "No phishing keywords, fake urgency patterns, or scam indicators were found in this text.")
+            show_result("safe", "SAFE / AUTHENTIC MESSAGE (Trust Score: 92%)", "No phishing keywords or scam indicators were found.")
 
 with t5:
     st.subheader("⚡ Phishing URL Auditor & Password Vault")
@@ -149,28 +147,28 @@ with t5:
         if st.button("Audit URL", key="b3", type="primary"):
             u = url.lower().strip()
             if u and (not u.startswith("https://") or any(t in u for t in [".xyz", ".top", ".tk", "free", "kyc", "login"])):
-                show_result("danger", "PHISHING ALERT: Unsafe Link Detected!", "This URL uses an unencrypted HTTP protocol or a high-risk suspicious domain.")
+                show_result("danger", "PHISHING ALERT: Unsafe Link Detected!", "This URL uses unencrypted HTTP or a suspicious domain.")
             elif u:
-                show_result("safe", "SECURE URL: Valid HTTPS Verified", "Domain structure looks safe and uses an encrypted HTTPS connection.")
+                show_result("safe", "SECURE URL: Valid HTTPS Verified", "Domain structure looks safe and uses encrypted HTTPS.")
     with cp:
         if st.button("Generate 16-Char Password", key="b4", type="primary"):
             st.code("".join(random.choice(string.ascii_letters + string.digits + "!@#$%") for _ in range(16)))
             st.success("✅ Estimated Crack Time: > 10,000 Years")
 
-with st.sidebar:
-    st.subheader("🤖 NexaBot Cyber AI")
-    st.caption("24/7 Cyber Security & Scam Helpdesk")
+with t6:
+    st.subheader("🤖 NexaBot — 24/7 Cyber Security AI Assistant")
     if "chat_msgs" not in st.session_state:
-        st.session_state.chat_msgs = [
-            {"role": "assistant", "content": "Hi! I am **NexaBot**. Ask me about UPI scams, deepfakes, phishing links, or cyber helpline (1930)!"}
-        ]
+        st.session_state.chat_msgs = [{"role": "assistant", "content": "Hello! I am **NexaBot**. Ask me about UPI scams, deepfakes, phishing links, passwords, or Cyber Helpline 1930!"}]
     for m in st.session_state.chat_msgs:
         with st.chat_message(m["role"]):
             st.markdown(m["content"])
+    q_in = st.text_input("Type your cyber security question here:", placeholder="e.g. How to report a UPI scam?", key="bot_q")
+    if st.button("Ask NexaBot", type="primary", key="bot_btn") and q_in.strip():
+        st.session_state.chat_msgs.append({"role": "user", "content": q_in})
+        q = q_in.lower()
+        if any(w in q for w in ["upi", "bank", "fraud", "scam", "money"]):
+            ans = "🚨 **UPI/Bank Safety:** Never enter your UPI PIN to receive money. Call India's Cyber Crime Helpline **1930** or visit **cybercrime.gov.in** immediately."
+        elif any(w in q for w in ["deepfake", "photo", "image", "ai"]):
 
-    if prompt := st.chat_input("Ask NexaBot anything..."):
-        st.session_state.chat_msgs.append({"role": "user", "content": prompt})
-        q = prompt.lower()
-        if any(w in q for w in ["upi", "bank", "fraud", "scam", "money", "paisa"]):
-            ans = "🚨 **UPI/Bank Safety:** Never enter your UPI PIN to *receive* money. If scammed, immediately call India's Cyber Crime Helpline **1930** or report at **cybercrime.gov.in**."
+
 
