@@ -63,13 +63,24 @@ def show_result(status, title, desc):
     icon = "✅" if status == "safe" else ("⚠️" if status == "warn" else "🚨")
     st.markdown(f"<div class='scan-{status}'><b>{icon} {title}</b><br>{desc}</div>", unsafe_allow_html=True)
 
+def get_bot_reply(q):
+    if any(w in q for w in ["upi", "bank", "fraud", "scam", "money"]):
+        return "🚨 UPI/Bank Safety: Never enter your UPI PIN to receive money. Call India's Cyber Crime Helpline 1930 or visit cybercrime.gov.in immediately."
+    if any(w in q for w in ["deepfake", "photo", "image", "ai"]):
+        return "◉ Deepfake Tip: Check unnatural skin smoothness and missing camera EXIF metadata using our Deepfake & Privacy tab."
+    if any(w in q for w in ["link", "url", "phishing", "http"]):
+        return "⚡ Link Safety: Always check for HTTPS and avoid .xyz, .tk, or .top domains. Verify links in the URL & Vault tab."
+    if any(w in q for w in ["password", "hack", "otp", "account"]):
+        return "🔐 Account Security: Use a 16-character password, enable 2-Factor Authentication (2FA), and never share OTPs."
+    return "🛡️ NexaBot Advice: Always verify unknown SMS, files, and links in NexaShield before clicking. Dial 1930 for cyber emergencies."
+
 h1, h2, h3 = st.columns([1, 5, 1.5])
 with h1:
     if os.path.exists("logo.png"):
         st.image("logo.png", width=80)
 with h2:
     st.title("◈ NEXASHIELD")
-    st.caption(f"Logged in as: **{st.session_state.user_name}** • Engineered by Zeniit")
+    st.caption(f"Logged in as: {st.session_state.user_name} • Engineered by Zeniit")
 with h3:
     if st.button("🚪 Logout", use_container_width=True):
         st.session_state.logged_in = False
@@ -80,10 +91,10 @@ t1, t2, t3, t4, t5, t6 = st.tabs(["◈ OVERVIEW", "◉ DEEPFAKE & PRIVACY", "⬢
 with t1:
     st.subheader(f"◈ Welcome, {st.session_state.user_name}!")
     c1, c2, c3, c4 = st.columns(4)
-    c1.info("**◉ DEEPFAKE & PRIVACY**\n\nAI image forensics & EXIF metadata cleaner.")
-    c2.info("**⬢ MALWARE SHIELD**\n\nAPK/EXE payload check & SHA-256 hash.")
-    c3.info("**⬡ FRAUD & NEWS**\n\nFake news, UPI scam & phishing SMS detector.")
-    c4.info("**🤖 NEXABOT AI**\n\n24/7 Cyber security assistant & 1930 guide.")
+    c1.info("◉ DEEPFAKE & PRIVACY: AI image forensics & EXIF metadata cleaner.")
+    c2.info("⬢ MALWARE SHIELD: APK/EXE payload check & SHA-256 hash.")
+    c3.info("⬡ FRAUD & NEWS: Fake news, UPI scam & phishing SMS detector.")
+    c4.info("🤖 NEXABOT AI: 24/7 Cyber security assistant & 1930 guide.")
 
 with t2:
     st.subheader("◉ Deepfake Detector & Photo Privacy Cleaner")
@@ -155,20 +166,18 @@ with t5:
             st.code("".join(random.choice(string.ascii_letters + string.digits + "!@#$%") for _ in range(16)))
             st.success("✅ Estimated Crack Time: > 10,000 Years")
 
-def get_bot_reply(q):
-    if any(w in q for w in ["upi", "bank", "fraud", "scam", "money"]):
-        return "🚨 **UPI/Bank Safety:** Never enter your UPI PIN to receive money. Call India's Cyber Crime Helpline **1930** or visit cybercrime.gov.in immediately."
-    if any(w in q for w in ["deepfake", "photo", "image", "ai"]):
-        return "◉ **Deepfake Tip:** Check unnatural skin smoothness and missing camera EXIF metadata using our **Deepfake & Privacy** tab."
-    if any(w in q for w in ["link", "url", "phishing", "http"]):
-        return "⚡ **Link Safety:** Always check for **HTTPS** and avoid `.xyz`, `.tk`, or `.top` domains. Verify links in the **URL & Vault** tab."
-    if any(w in q for w in ["password", "hack", "otp", "account"]):
-        return "🔐 **Account Security:** Use a 16-character password, enable **2-Factor Authentication (2FA)**, and never share OTPs."
-    return "🛡️ **NexaBot Advice:** Always verify unknown SMS, files, and links in **NexaShield** before clicking. Dial **1930** for cyber emergencies."
-
 with t6:
     st.subheader("🤖 NexaBot — 24/7 Cyber Security AI Assistant")
     if "chat_msgs" not in st.session_state:
+        st.session_state.chat_msgs = [{"role": "assistant", "content": "Hello! I am NexaBot. Ask me about UPI scams, deepfakes, phishing links, passwords, or Cyber Helpline 1930!"}]
+    for m in st.session_state.chat_msgs:
+        with st.chat_message(m["role"]):
+            st.markdown(m["content"])
+    q_in = st.text_input("Type your cyber security question here:", placeholder="e.g. How to report a UPI scam?", key="bot_q")
+    if st.button("Ask NexaBot", type="primary", key="bot_btn") and q_in.strip():
+        st.session_state.chat_msgs.append({"role": "user", "content": q_in})
+        st.session_state.chat_msgs.append({"role": "assistant", "content": get_bot_reply(q_in.lower())})
+        st.rerun()
 
 
 
