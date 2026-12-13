@@ -157,3 +157,20 @@ with t5:
             st.code("".join(random.choice(string.ascii_letters + string.digits + "!@#$%") for _ in range(16)))
             st.success("✅ Estimated Crack Time: > 10,000 Years")
 
+with st.sidebar:
+    st.subheader("🤖 NexaBot Cyber AI")
+    st.caption("24/7 Cyber Security & Scam Helpdesk")
+    if "chat_msgs" not in st.session_state:
+        st.session_state.chat_msgs = [
+            {"role": "assistant", "content": "Hi! I am **NexaBot**. Ask me about UPI scams, deepfakes, phishing links, or cyber helpline (1930)!"}
+        ]
+    for m in st.session_state.chat_msgs:
+        with st.chat_message(m["role"]):
+            st.markdown(m["content"])
+
+    if prompt := st.chat_input("Ask NexaBot anything..."):
+        st.session_state.chat_msgs.append({"role": "user", "content": prompt})
+        q = prompt.lower()
+        if any(w in q for w in ["upi", "bank", "fraud", "scam", "money", "paisa"]):
+            ans = "🚨 **UPI/Bank Safety:** Never enter your UPI PIN to *receive* money. If scammed, immediately call India's Cyber Crime Helpline **1930** or report at **cybercrime.gov.in**."
+
