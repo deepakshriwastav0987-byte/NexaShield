@@ -3,6 +3,17 @@ from PIL import Image, ImageChops, ImageEnhance, ImageFilter
 import numpy as np, hashlib, random, string, io, os, time
 
 st.set_page_config(page_title="NexaShield | Zeniit", page_icon="🛡️", layout="wide")
+hide_streamlit_style = """
+<style>
+#MainMenu {visibility: hidden;}
+footer {visibility: hidden;}
+header {visibility: hidden;}
+.viewerBadge_container__1QSob {display: none !important;}
+[data-testid="stToolbar"] {display: none !important;}
+[data-testid="manage-app-button"] {display: none !important;}
+</style>
+"""
+st.markdown(hide_streamlit_style, unsafe_allow_html=True)
 if os.path.exists("logo.png"):
     st.logo("logo.png", icon_image="logo.png")
 
